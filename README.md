@@ -1,4 +1,4 @@
-# OCB Grass Shader Mod - 7 Days to Die (V1.0) Addon
+# OCB Grass Shader Mod - 7 Days to Die (V3.4) Addon
 
 Replaces original Grass Shader (Game/SwayingGrass Surface) with
 a new one that supports real-time shading (e.g. point lights).
@@ -36,6 +36,10 @@ Only clone or download the repo if you know what you do!
 ### Version 0.6.0
 
 - Update for 7 Days to Die V3.4
+- Fix startup shader factor property names
+- Improve shader bundle validation and asset loading errors
+- Improve shrub console settings and use vanilla float parsing
+
 ### Version 0.5.0
 
 - Update for 7D2D V2.1 stable
