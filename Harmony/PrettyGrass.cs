@@ -58,15 +58,15 @@ public class OcbPrettyGrass : IModApi
                     ? UnityEngine.Rendering.ShadowCastingMode.On
                     : UnityEngine.Rendering.ShadowCastingMode.Off;
         MeshDescription.meshes[MeshDescription.MESH_GRASS].material
-            .SetFloat("AlbedoFactor", AlbedoFactor);
+            .SetFloat("_AlbedoFactor", AlbedoFactor);
         MeshDescription.meshes[MeshDescription.MESH_GRASS].material
-            .SetFloat("SpecularFactor", SpecularFactor);
+            .SetFloat("_SpecularFactor", SpecularFactor);
         MeshDescription.meshes[MeshDescription.MESH_GRASS].material
-            .SetFloat("SmoothnessFactor", SmoothnessFactor);
+            .SetFloat("_SmoothnessFactor", SmoothnessFactor);
         MeshDescription.meshes[MeshDescription.MESH_GRASS].material
-            .SetFloat("OcclusionFactor", OcclusionFactor);
+            .SetFloat("_OcclusionFactor", OcclusionFactor);
         MeshDescription.meshes[MeshDescription.MESH_GRASS].material
-            .SetFloat("TranslucencyFactor", TranslucencyFactor);
+            .SetFloat("_TranslucencyFactor", TranslucencyFactor);
     }
 
     [HarmonyPatch(typeof(MeshDescription))]
