@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 
 public class PrettyGrassCmd : ConsoleCmdAbstract
@@ -63,32 +64,34 @@ public class PrettyGrassCmd : ConsoleCmdAbstract
             switch (_params[0])
             {
                 case "shrub":
-                    foreach (var rndr in UnityEngine.Object.FindObjectsOfType<Renderer>())
+                    if (_params[1].IndexOf("color", System.StringComparison.OrdinalIgnoreCase) >= 0)
                     {
-                        foreach (var mat in rndr.materials)
-                        {
-                            if (mat.name.Contains("Shrub") && mat.name.Contains("Billboard"))
-                            {
-                                for (int i = 0; i < mat.shader.GetPropertyCount(); i++)
-                                {
-                                    if (_params[1].ToLower().Contains("color"))
-                                    {
-                                        var col = StringParsers.ParseColor(_params[2]);
-                                        mat.SetColor("_TintColor", col);
-                                    }
-                                    else
-                                    {
-                                        mat.SetFloat(_params[1], float.Parse(_params[2]));
-                                    }
-
-                                }
-                            }
-                        }
+                        var col = StringParsers.ParseColor(_params[2]);
+                        foreach (var rndr in UnityEngine.Object.FindObjectsOfType<Renderer>())
+                            foreach (var mat in rndr.sharedMaterials)
+                                if (mat != null && mat.name.Contains("Shrub")
+                                    && mat.name.Contains("Billboard"))
+                                    mat.SetColor("_TintColor", col);
+                    }
+                    else if (TryParseFloat(_params[2], out float shrubValue))
+                    {
+                        foreach (var rndr in UnityEngine.Object.FindObjectsOfType<Renderer>())
+                            foreach (var mat in rndr.sharedMaterials)
+                                if (mat != null && mat.name.Contains("Shrub")
+                                    && mat.name.Contains("Billboard"))
+                                    mat.SetFloat(_params[1], shrubValue);
+                    }
+                    else
+                    {
+                        Log.Warning("Invalid float value: " + _params[2]);
                     }
                     break;
                 case "set_float_uniform":
-                    MeshDescription.meshes[MeshDescription.MESH_GRASS].material
-                        .SetFloat(_params[1], float.Parse(_params[2]));
+                    if (TryParseFloat(_params[2], out float uniformValue))
+                        MeshDescription.meshes[MeshDescription.MESH_GRASS].material
+                            .SetFloat(_params[1], uniformValue);
+                    else
+                        Log.Warning("Invalid float value: " + _params[2]);
                     break;
                 case "set_color_uniform":
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
@@ -238,6 +241,12 @@ public class PrettyGrassCmd : ConsoleCmdAbstract
 
             }
         }
+    }
+
+    private static bool TryParseFloat(string text, out float value)
+    {
+        return float.TryParse(text, NumberStyles.Float,
+            CultureInfo.InvariantCulture, out value);
     }
 
     /*
