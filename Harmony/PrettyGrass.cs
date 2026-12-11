@@ -35,8 +35,23 @@ public class OcbPrettyGrass : IModApi
         var ShaderBundle = mod.Path + "/Resources/GrassShader.unity3d";
         if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Metal)
             ShaderBundle = Path.Combine(mod.Path, "Resources/GrassShader.metal.unity3d");
+        if (!File.Exists(ShaderBundle))
+        {
+            Log.Error("[OcbPrettyGrass] Shader bundle not found: {0}", ShaderBundle);
+            return;
+        }
         AssetBundle bundle = AssetBundle.LoadFromFile(ShaderBundle);
+        if (bundle == null)
+        {
+            Log.Error("[OcbPrettyGrass] Could not load shader bundle: {0}", ShaderBundle);
+            return;
+        }
         Shader = bundle.LoadAsset<Shader>("assets/grass.shader");
+        if (Shader == null)
+        {
+            Log.Error("[OcbPrettyGrass] Could not load grass shader from bundle: {0}", ShaderBundle);
+            return;
+        }
         ModEvents.GameStartDone.RegisterHandler(ApplyGamePrefs);
     }
 
@@ -49,14 +64,18 @@ public class OcbPrettyGrass : IModApi
 
         MeshDescription.meshes[MeshDescription.MESH_GRASS].material.shader = Shader;
         int quality = GamePrefs.GetInt(EnumGamePrefs.OptionsGfxTerrainQuality);
-        MeshDescription.meshes[MeshDescription.MESH_GRASS].bReceiveShadows = quality > 0;
+        bool receiveShadows = quality > 0;
+        bool castShadows = quality > 2;
+        MeshDescription.meshes[MeshDescription.MESH_GRASS].bReceiveShadows = receiveShadows;
+        MeshDescription.meshes[MeshDescription.MESH_GRASS].bCastShadows = castShadows;
         foreach (MeshRenderer mesh in Object.FindObjectsOfType<MeshRenderer>())
-            if (mesh.name == "grass") mesh.receiveShadows = quality > 0;
-        MeshDescription.meshes[MeshDescription.MESH_GRASS].bCastShadows = quality > 2;
-        foreach (MeshRenderer mesh in Object.FindObjectsOfType<MeshRenderer>())
-            if (mesh.name == "grass") mesh.shadowCastingMode = quality > 2
-                    ? UnityEngine.Rendering.ShadowCastingMode.On
-                    : UnityEngine.Rendering.ShadowCastingMode.Off;
+        {
+            if (mesh.name != "grass") continue;
+            mesh.receiveShadows = receiveShadows;
+            mesh.shadowCastingMode = castShadows
+                ? UnityEngine.Rendering.ShadowCastingMode.On
+                : UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
         MeshDescription.meshes[MeshDescription.MESH_GRASS].material
             .SetFloat("_AlbedoFactor", AlbedoFactor);
         MeshDescription.meshes[MeshDescription.MESH_GRASS].material
