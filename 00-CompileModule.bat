@@ -1,6 +1,8 @@
 @echo off
+setlocal
 
-call MC7D2D PrettyGrass.dll /reference:"%PATH_7D2D_MANAGED%\Assembly-CSharp.dll" Harmony\*.cs Library\*.cs && ^
-echo Successfully compiled PrettyGrass.dll
-
-pause
+call MSB7D2D "%~dp0PrettyGrass.csproj" /restore /p:Configuration=Release %*
+set "BUILD_EXIT_CODE=%ERRORLEVEL%"
+if "%BUILD_EXIT_CODE%"=="0" echo Successfully compiled PrettyGrass.dll
+if not defined CI if not "%GITHUB_ACTIONS%"=="true" pause
+exit /B %BUILD_EXIT_CODE%
