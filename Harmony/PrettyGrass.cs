@@ -1,9 +1,7 @@
 ﻿using HarmonyLib;
 using OCB;
-using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
-using System.Reflection.Emit;
 using UnityEngine;
 
 public class OcbPrettyGrass : IModApi
@@ -31,7 +29,7 @@ public class OcbPrettyGrass : IModApi
     public void InitMod(Mod mod)
     {
         if (GameManager.IsDedicatedServer) return;
-        Log.Out("OCB Harmony Patch: " + GetType().ToString());
+        Log.Out("[OcbPrettyGrass] OCB Harmony Patch: " + GetType().ToString());
         Harmony harmony = new Harmony(GetType().ToString());
         harmony.PatchAll(Assembly.GetExecutingAssembly());
         var ShaderBundle = mod.Path + "/Resources/GrassShader.unity3d";
@@ -153,69 +151,59 @@ public class OcbPrettyGrass : IModApi
         }
     }
 
-    // Restore the short grass mesh geometry used by the wind shader.
     [HarmonyPatch(typeof(BlockShapeGrassShort))]
     [HarmonyPatch("renderFull")]
     public class BlockShapeGrassShort_renderFull
     {
-        static bool IsCall(CodeInstruction instruction, MethodInfo method)
+        static bool Prefix(BlockValue _blockValue, Vector3 _drawPos,
+            Vector3[] _vertices, LightingAround _lightingAround, VoxelMesh[] _meshes)
         {
-            return (instruction.opcode == OpCodes.Call
-                    || instruction.opcode == OpCodes.Callvirt)
-                && Equals(instruction.operand, method);
-        }
+            Vector3 drawPos = _drawPos;
+            drawPos.x += ((int)_drawPos.z & 1) * 0.2f - 0.1f;
+            drawPos.z += ((int)_drawPos.x & 1) * 0.2f - 0.1f;
 
-        static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-        {
-            var code = new List<CodeInstruction>(instructions);
-            FieldInfo heightField = AccessTools.Field(
-                typeof(BlockShapeBillboardPlant.RenderData), "height");
-            MethodInfo rectHeightGetter = AccessTools.PropertyGetter(typeof(Rect), "height");
-            MethodInfo rectHeightSetter = AccessTools.PropertySetter(typeof(Rect), "height");
-            MethodInfo addCollider = AccessTools.Method(
-                typeof(BlockShapeBillboardPlant), "AddCollider");
-            var meshHeightMatches = new List<int>();
-            var uvHeightMatches = new List<int>();
-            var colliderMatches = new List<int>();
-
-            for (int i = 0; i < code.Count; i++)
+            int metadata = (int)_blockValue.meta2and1;
+            BlockShapeBillboardPlant.RenderData data;
+            data.offsetY = -0.09f;
+            data.scale = 1f;
+            data.height = 1f;
+            switch (metadata >> 3 & 3)
             {
-                if (code[i].opcode != OpCodes.Ldc_R4
-                    || !(code[i].operand is float value))
-                    continue;
-
-                if (value == 0.33f)
-                {
-                    if (i + 1 < code.Count
-                        && code[i + 1].opcode == OpCodes.Stfld
-                        && Equals(code[i + 1].operand, heightField))
-                        meshHeightMatches.Add(i);
-
-                    if (i > 0 && i + 2 < code.Count
-                        && IsCall(code[i - 1], rectHeightGetter)
-                        && code[i + 1].opcode == OpCodes.Mul
-                        && IsCall(code[i + 2], rectHeightSetter))
-                        uvHeightMatches.Add(i);
-                }
-                else if (value == 0.5f && i + 1 < code.Count
-                    && IsCall(code[i + 1], addCollider))
-                    colliderMatches.Add(i);
+                case 0:
+                    data.count = 1 + MeshDescription.GrassQualityPlanes * 2;
+                    data.count2 = 2;
+                    data.sideShift = 0.22f;
+                    break;
+                case 1:
+                    data.count = 2 + MeshDescription.GrassQualityPlanes * 2;
+                    data.count2 = 2;
+                    data.sideShift = 0.26f;
+                    break;
+                case 2:
+                    data.count = 1 + MeshDescription.GrassQualityPlanes;
+                    data.count2 = 3;
+                    data.sideShift = 0.18f;
+                    break;
+                default:
+                    data.count = 2 + MeshDescription.GrassQualityPlanes;
+                    data.count2 = 3;
+                    data.sideShift = 0.3f;
+                    break;
             }
 
-            if (meshHeightMatches.Count != 1 || uvHeightMatches.Count != 1
-                || colliderMatches.Count != 1)
-            {
-                Log.Warning("[OcbPrettyGrass] Could not patch short grass geometry "
-                    + "(mesh height {0}, UV height {1}, collider {2}).",
-                    meshHeightMatches.Count, uvHeightMatches.Count,
-                    colliderMatches.Count);
-                return code;
-            }
-
-            code[meshHeightMatches[0]].operand = 1f;
-            code[uvHeightMatches[0]].operand = 1f;
-            code[colliderMatches[0]].operand = 0.85f;
-            return code;
+            data.rotation = 10f + (_blockValue.rotation & 7) * 22.5f;
+            Block block = _blockValue.Block;
+            VoxelMesh mesh = _meshes[(int)block.MeshIndex];
+            int side = (int)_blockValue.meta & 7;
+            if (side >= 6) side = 0;
+            Rect uv = block.getUVRectFromSideAndMetadata(
+                (int)block.MeshIndex, (BlockFace)side, Vector3.zero, _blockValue);
+            byte sunlight = _lightingAround[LightingAround.Pos.Middle].sun;
+            byte blocklight = _lightingAround[LightingAround.Pos.Middle].block;
+            BlockShapeBillboardPlant.RenderGridMesh(
+                mesh, drawPos, _vertices, uv, sunlight, blocklight, data);
+            BlockShapeBillboardPlant.AddCollider(mesh, _drawPos, 0.85f);
+            return false;
         }
     }
 
