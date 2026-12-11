@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Globalization;
 using UnityEngine;
 
 public class PrettyGrassCmd : ConsoleCmdAbstract
@@ -73,7 +72,7 @@ public class PrettyGrassCmd : ConsoleCmdAbstract
                                     && mat.name.Contains("Billboard"))
                                     mat.SetColor("_TintColor", col);
                     }
-                    else if (TryParseFloat(_params[2], out float shrubValue))
+                    else if (StringParsers.TryParseFloat(_params[2], out float shrubValue))
                     {
                         foreach (var rndr in UnityEngine.Object.FindObjectsOfType<Renderer>())
                             foreach (var mat in rndr.sharedMaterials)
@@ -87,7 +86,7 @@ public class PrettyGrassCmd : ConsoleCmdAbstract
                     }
                     break;
                 case "set_float_uniform":
-                    if (TryParseFloat(_params[2], out float uniformValue))
+                    if (StringParsers.TryParseFloat(_params[2], out float uniformValue))
                         MeshDescription.meshes[MeshDescription.MESH_GRASS].material
                             .SetFloat(_params[1], uniformValue);
                     else
@@ -107,31 +106,31 @@ public class PrettyGrassCmd : ConsoleCmdAbstract
 
                 case "Al":
                 case "AlbedoFactor":
-                    OcbPrettyGrass.AlbedoFactor = float.Parse(_params[1]);
+                    OcbPrettyGrass.AlbedoFactor = StringParsers.ParseFloat(_params[1]);
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
                         .SetFloat("_AlbedoFactor", OcbPrettyGrass.AlbedoFactor);
                     break;
                 case "Sp":
                 case "SpecularFactor":
-                    OcbPrettyGrass.SpecularFactor = float.Parse(_params[1]);
+                    OcbPrettyGrass.SpecularFactor = StringParsers.ParseFloat(_params[1]);
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
                         .SetFloat("_SpecularFactor", OcbPrettyGrass.SpecularFactor);
                     break;
                 case "Sm":
                 case "SmoothnessFactor":
-                    OcbPrettyGrass.SmoothnessFactor = float.Parse(_params[1]);
+                    OcbPrettyGrass.SmoothnessFactor = StringParsers.ParseFloat(_params[1]);
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
                         .SetFloat("_SmoothnessFactor", OcbPrettyGrass.SmoothnessFactor);
                     break;
                 case "Oc":
                 case "OcclusionFactor":
-                    OcbPrettyGrass.OcclusionFactor = float.Parse(_params[1]);
+                    OcbPrettyGrass.OcclusionFactor = StringParsers.ParseFloat(_params[1]);
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
                         .SetFloat("_OcclusionFactor", OcbPrettyGrass.OcclusionFactor);
                     break;
                 case "Tr":
                 case "TranslucencyFactor":
-                    OcbPrettyGrass.TranslucencyFactor = float.Parse(_params[1]);
+                    OcbPrettyGrass.TranslucencyFactor = StringParsers.ParseFloat(_params[1]);
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
                         .SetFloat("_TranslucencyFactor", OcbPrettyGrass.TranslucencyFactor);
                     break;
@@ -148,36 +147,36 @@ public class PrettyGrassCmd : ConsoleCmdAbstract
 
                 case "distance":
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
-                        .SetFloat("_FadeDistance", float.Parse(_params[1]));
+                        .SetFloat("_FadeDistance", StringParsers.ParseFloat(_params[1]));
                     break;
                 case "translucency":
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
-                        .SetFloat("_Translucency", float.Parse(_params[1]));
+                        .SetFloat("_Translucency", StringParsers.ParseFloat(_params[1]));
                     break;
 
                 case "distortion":
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
-                        .SetFloat("_TransNormalDistortion", float.Parse(_params[1]));
+                        .SetFloat("_TransNormalDistortion", StringParsers.ParseFloat(_params[1]));
                     break;
                 case "scattering":
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
-                        .SetFloat("_TransScattering", float.Parse(_params[1]));
+                        .SetFloat("_TransScattering", StringParsers.ParseFloat(_params[1]));
                     break;
                 case "direct":
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
-                        .SetFloat("_TransDirect", float.Parse(_params[1]));
+                        .SetFloat("_TransDirect", StringParsers.ParseFloat(_params[1]));
                     break;
                 case "ambient":
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
-                        .SetFloat("_TransAmbient", float.Parse(_params[1]));
+                        .SetFloat("_TransAmbient", StringParsers.ParseFloat(_params[1]));
                     break;
                 case "shadow":
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
-                        .SetFloat("_TransShadow", float.Parse(_params[1]));
+                        .SetFloat("_TransShadow", StringParsers.ParseFloat(_params[1]));
                     break;
                 case "intensity":
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
-                        .SetFloat("_Translucency_Intensity", float.Parse(_params[1]));
+                        .SetFloat("_Translucency_Intensity", StringParsers.ParseFloat(_params[1]));
                     break;
                 case "color":
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
@@ -190,11 +189,11 @@ public class PrettyGrassCmd : ConsoleCmdAbstract
 
                 case "smoothness":
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
-                        .SetFloat("_Smoothness", float.Parse(_params[1]));
+                        .SetFloat("_Smoothness", StringParsers.ParseFloat(_params[1]));
                     break;
                 case "cutoff":
                     MeshDescription.meshes[MeshDescription.MESH_GRASS].material
-                        .SetFloat("_Cutoff", float.Parse(_params[1]));
+                        .SetFloat("_Cutoff", StringParsers.ParseFloat(_params[1]));
                     break;
 
                 // Some hidden features for debugging the shader
@@ -241,12 +240,6 @@ public class PrettyGrassCmd : ConsoleCmdAbstract
 
             }
         }
-    }
-
-    private static bool TryParseFloat(string text, out float value)
-    {
-        return float.TryParse(text, NumberStyles.Float,
-            CultureInfo.InvariantCulture, out value);
     }
 
     /*
