@@ -9,14 +9,12 @@ namespace OCB
 
         public static ulong DOUBLE2ULONG(double value)
         {
-            byte[] bytes = BitConverter.GetBytes(value);
-            return BitConverter.ToUInt64(bytes, 0);
+            return unchecked((ulong)BitConverter.DoubleToInt64Bits(value));
         }
 
         public static double ULONG2DOUBLE(ulong value)
         {
-            byte[] bytes = BitConverter.GetBytes(value);
-            return BitConverter.ToDouble(bytes, 0);
+            return BitConverter.Int64BitsToDouble(unchecked((long)value));
         }
 
         public static ulong RandomSeed()
