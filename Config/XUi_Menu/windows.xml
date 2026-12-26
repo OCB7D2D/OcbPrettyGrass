@@ -5,6 +5,7 @@
 				<options_combo_custom name="OcbGrassDetail" name_localization_prefix="xuiOptionsVideo" prefname="" type="ComboBoxList`1[System.String]" values="Off,Low,Medium,High,Ultra,Ultra+" localization_prefix="xuiOptionsVideoPresets" value_wrap="false" apply_defaults="false"/>
 				<options_combo_custom name="OcbGrassJitter" name_localization_prefix="xuiOptionsVideo" prefname="" type="ComboBoxList`1[System.String]" values="Off,Low,Medium,High" localization_prefix="xuiOptionsVideoPresets" value_wrap="false" apply_defaults="false"/>
 				<options_combo_custom name="OcbGrassPatches" name_localization_prefix="xuiOptionsVideo" prefname="" type="ComboBoxList`1[System.String]" values="Off,Low,Medium,High" localization_prefix="xuiOptionsVideoPresets" value_wrap="false" apply_defaults="false"/>
+				<options_combo_custom name="OcbGrassColor" name_localization_prefix="xuiOptionsVideo" prefname="" type="ComboBoxList`1[System.String]" values="Off,Low,Medium,High" localization_prefix="xuiOptionsVideoPresets" value_wrap="false" apply_defaults="false"/>
 			</insertafter>
 		</if>
 	</conditional>

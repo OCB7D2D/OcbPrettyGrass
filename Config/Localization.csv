@@ -5,3 +5,5 @@ xuiOptionsVideoOcbGrassJitter,Grass Position Jitter
 xuiOptionsVideoOcbGrassJitterTooltip,"Shifts plants within their block, so they do not line up.\nPerformance Impact: None"
 xuiOptionsVideoOcbGrassPatches,Grass Patches
 xuiOptionsVideoOcbGrassPatchesTooltip,"Creates areas of taller and lower grass.\nPerformance Impact: None"
+xuiOptionsVideoOcbGrassColor,Grass Color Patches
+xuiOptionsVideoOcbGrassColorTooltip,"Makes lower grass more yellow and taller grass more green, with some darker areas.\nPerformance Impact: Very Low"

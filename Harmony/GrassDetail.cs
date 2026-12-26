@@ -64,10 +64,13 @@ public static class GrassDetail
                 () => GrassVariation.Jitter, GrassVariation.SetJitter);
             Bind(__instance, "OptionOcbGrassPatches",
                 () => GrassVariation.Patches, GrassVariation.SetPatches);
+            // Only changes a shader value, so chunks stay as they are
+            Bind(__instance, "OptionOcbGrassColor",
+                () => GrassVariation.Color, GrassVariation.SetColor, false);
         }
 
         static void Bind(XUiC_OptionsVideo window, string option,
-            System.Func<int> get, System.Action<int> set)
+            System.Func<int> get, System.Action<int> set, bool rebuild = true)
         {
             var entry = window.GetChildById(option) as XUiC_OptionEntryCustom;
             var combo = entry?.GetChildByType<XUiC_ComboBoxList<string>>();
@@ -82,7 +85,7 @@ public static class GrassDetail
             {
                 if (combo.SelectedIndex == get()) return;
                 set(combo.SelectedIndex);
-                RebuildChunks();
+                if (rebuild) RebuildChunks();
             };
             entry.IsChangedDelegate = () => combo.SelectedIndex != get();
         }

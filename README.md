@@ -31,6 +31,8 @@ below "Grass Distance". They only change how grass looks to you.
 | Grass Detail          | Off to Ultra+    | Adds more geometry to each plant    |
 | Grass Position Jitter | Off to High      | Shifts plants within their block    |
 | Grass Patches         | Off to High      | Areas of taller and lower grass     |
+| Grass Color Patches   | Off to High      | Tints lower grass yellow and taller |
+|                       |                  | grass green, with some darker areas |
 
 Grass Detail adds a random number of extra planes to each plant.
 From "High" on it also fills the base of tall grass with a grid.
@@ -45,11 +47,11 @@ From "High" on it also fills the base of tall grass with a grid.
 | Ultra+        | 3 to 6       | 4x4       |
 
 Only Grass Detail has a relevant impact on performance.
-The other two options default to "Medium".
+The other three options default to "Medium".
 
 Choosing one of the game's quality presets also sets Grass Detail,
 and changing it by hand switches the preset to "Custom". The other
-two options keep what you have chosen.
+three options keep what you have chosen.
 
 | Quality Preset | Grass Detail |
 |----------------|--------------|
@@ -58,6 +60,8 @@ two options keep what you have chosen.
 | Medium         | Low          |
 | High           | Medium       |
 | Ultra          | High         |
+
+![Grass with color patches](Screens/grass-color-patches.jpg)
 
 [![GitHub CI Compile Status][3]][2]
 
@@ -78,6 +82,7 @@ Only clone or download the repo if you know what you do!
 - The grass option needs version 0.8.0 or later of OcbCrookedDeco, if installed
 - Add video options to shift plants within blocks and to grow grass in patches
 - Fix the random grass variation repeating with every chunk of the world
+- Add a video option to vary the color of the grass in patches
 
 ### Version 0.6.0
 

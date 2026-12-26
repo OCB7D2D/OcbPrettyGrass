@@ -31,6 +31,10 @@ uniform half _TransAmbient = 1;
 uniform half _TransShadow = 0.9;
 uniform float _Cutoff = 0.1;
 
+// Set by the mod and the game as global shader values
+uniform float _OcbGrassColor;
+uniform float4 _OriginPos;
+
 
 struct Input
 {

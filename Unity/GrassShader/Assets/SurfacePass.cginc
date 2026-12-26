@@ -28,6 +28,39 @@ void vert(inout appdata_full v)
     v.vertex = float4(posNew.xyz, v.vertex.w);
 }
 
+// Value noise with an integer hash, which the mod also implements,
+// so that the colour follows the patches of taller and lower grass
+float OcbHash(int2 cell)
+{
+    uint h = (uint)cell.x * 374761393u + (uint)cell.y * 668265263u;
+    h = (h ^ (h >> 13)) * 1274126177u;
+    h ^= h >> 16;
+    return (h & 0xFFFFu) / 65535.0;
+}
+
+float OcbNoise(float2 pos)
+{
+    int2 cell = (int2)floor(pos);
+    float2 f = frac(pos);
+    f = f * f * (3.0 - 2.0 * f);
+    return lerp(
+        lerp(OcbHash(cell), OcbHash(cell + int2(1, 0)), f.x),
+        lerp(OcbHash(cell + int2(0, 1)), OcbHash(cell + int2(1, 1)), f.x),
+        f.y);
+}
+
+// Lower grass gets yellower and taller grass greener,
+// with some larger and darker areas on top of that
+float3 OcbGrassTint(float2 pos)
+{
+    float height = clamp((OcbNoise(pos * 0.11) * 2.0 - 1.0) * 1.6, -1.0, 1.0);
+    float3 tint = height < 0.0
+        ? lerp(1.0, float3(2.0, 1.4, 0.55), -height * _OcbGrassColor)
+        : lerp(1.0, float3(0.6, 0.95, 0.8), height * _OcbGrassColor);
+    float shade = saturate(OcbNoise(pos * 0.045 + 37.0) * 2.5 - 1.25);
+    return tint * (1.0 - 0.5 * shade * _OcbGrassColor);
+}
+
 void surf(Input i, inout SurfaceOutputStandardSpecularCustom o)
 {
 
@@ -44,6 +77,9 @@ void surf(Input i, inout SurfaceOutputStandardSpecularCustom o)
 
     // Here most of the magic happens
     o.Albedo = albedo.xyz * _AlbedoFactor;
+    // The world is rendered relative to a floating origin
+    if (_OcbGrassColor > 0.0)
+        o.Albedo *= OcbGrassTint(i.worldPos.xz + _OriginPos.xz);
     o.Specular = gaos.r * _SpecularFactor;
     o.Occlusion = gaos.g * _OcclusionFactor;
     o.Smoothness = gaos.b * _SmoothnessFactor;
