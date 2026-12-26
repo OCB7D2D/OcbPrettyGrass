@@ -15,21 +15,20 @@ public class OcbPrettyGrass : IModApi
     public static float OcclusionFactor = 0.6f;
     public static float TranslucencyFactor = 0.4f;
 
-    public static bool HasCrookedDeco(Mod mod)
+    // Older versions of OcbCrookedDeco randomize the grass on their own
+    public static bool HandlesGrass()
     {
-        foreach (string path in Directory.GetDirectories(mod.Path + "/.."))
-        {
-            if (path.ContainsCaseInsensitive("CrookedDeco") &&
-                File.Exists(path + "/ModInfo.xml"))
-                    return true;
-        }
-        return false;
+        System.Version version = ModManager.GetMod("OcbCrookedDeco")?.Version;
+        return version == null || version >= new System.Version(0, 8);
     }
 
     public void InitMod(Mod mod)
     {
         if (GameManager.IsDedicatedServer) return;
         Log.Out("[OcbPrettyGrass] OCB Harmony Patch: " + GetType().ToString());
+        if (HandlesGrass()) GrassDetail.Load();
+        else Log.Warning("[OcbPrettyGrass] Update OcbCrookedDeco to 0.8.0 " +
+            "or later to get the Grass Detail video option");
         Harmony harmony = new Harmony(GetType().ToString());
         harmony.PatchAll(Assembly.GetExecutingAssembly());
         var ShaderBundle = mod.Path + "/Resources/GrassShader.unity3d";
@@ -111,8 +110,7 @@ public class OcbPrettyGrass : IModApi
         static readonly ulong Seed04 = StaticRandom.RandomSeed();
         static readonly ulong Seed05 = StaticRandom.RandomSeed();
 
-        static bool Prepare(MethodBase original) =>
-            ModManager.GetMod("OcbCrookedDeco") == null;
+        static bool Prepare() => HandlesGrass();
 
         static void Prefix(Vector3 _drawPos,
             ref BlockShapeBillboardPlant.RenderData _data)
@@ -121,8 +119,8 @@ public class OcbPrettyGrass : IModApi
             StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.x));
             StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.y));
             StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.z));
-            _data.count += StaticRandom.RangeSquare(0,
-                MeshDescription.GrassQualityPlanes, seed);
+            _data.count += StaticRandom.RangeSquare(
+                GrassDetail.MinExtraPlanes, GrassDetail.MaxExtraPlanes, seed);
             StaticRandom.HashSeed(ref seed, Seed02);
             _data.scale *= StaticRandom.Range(0.8f, 1.2f, seed);
             StaticRandom.HashSeed(ref seed, Seed03);
@@ -131,6 +129,23 @@ public class OcbPrettyGrass : IModApi
             _data.height *= StaticRandom.RangeSquare(0.9f, 1.3f, seed);
             StaticRandom.HashSeed(ref seed, Seed05);
             _data.sideShift *= StaticRandom.RangeSquare(0.8f, 1.2f, seed);
+        }
+
+        // Fill the lower middle of the plant with a small grid
+        static void Postfix(VoxelMesh _mesh, Vector3 _drawPos, Vector3[] _vertices,
+            Rect uvTex, byte _sunlight, byte _blocklight,
+            BlockShapeBillboardPlant.RenderData _data)
+        {
+            int size = GrassDetail.BaseGridSize;
+            if (size == 0) return;
+            _data.count = size;
+            _data.count2 = size;
+            _data.sideShift = 0.24f;
+            _data.height *= 0.6f;
+            GrassDetail.IsDrawingBaseGrid = true;
+            BlockShapeBillboardPlant.RenderGridMesh(_mesh, _drawPos,
+                _vertices, uvTex, _sunlight, _blocklight, _data);
+            GrassDetail.IsDrawingBaseGrid = false;
         }
     }
 
@@ -146,8 +161,7 @@ public class OcbPrettyGrass : IModApi
         static readonly ulong Seed04 = StaticRandom.RandomSeed();
         static readonly ulong Seed05 = StaticRandom.RandomSeed();
 
-        static bool Prepare(MethodBase original) =>
-            ModManager.GetMod("OcbCrookedDeco") == null;
+        static bool Prepare() => HandlesGrass();
 
         static void Prefix(Vector3 _drawPos,
             ref BlockShapeBillboardPlant.RenderData _data)
@@ -156,8 +170,9 @@ public class OcbPrettyGrass : IModApi
             StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.z));
             StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.y));
             StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.x));
-            _data.count += StaticRandom.RangeSquare(0,
-                MeshDescription.GrassQualityPlanes, seed);
+            if (!GrassDetail.IsDrawingBaseGrid)
+                _data.count += StaticRandom.RangeSquare(
+                    GrassDetail.MinExtraPlanes, GrassDetail.MaxExtraPlanes, seed);
             StaticRandom.HashSeed(ref seed, Seed02);
             _data.scale *= StaticRandom.Range(0.8f, 1.2f, seed);
             StaticRandom.HashSeed(ref seed, Seed03);

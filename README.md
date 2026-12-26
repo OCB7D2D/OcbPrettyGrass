@@ -21,6 +21,40 @@ The grass will get more random, with varying heights, rotation
 and also how many "blades" are rendered. Of course both mods
 should work together without a problem.
 
+## Video Options
+
+The following settings are added to Options > Video > Quality,
+below "Grass Distance". They only change how grass looks to you.
+
+| Option                | Values           | Effect                              |
+|-----------------------|------------------|-------------------------------------|
+| Grass Detail          | Off to Ultra+    | Adds more geometry to each plant    |
+
+Grass Detail adds a random number of extra planes to each plant.
+From "High" on it also fills the base of tall grass with a grid.
+
+| Grass Detail  | Extra planes | Base grid |
+|---------------|--------------|-----------|
+| Off           | none         | none      |
+| Low (default) | 0 to 1       | none      |
+| Medium        | 0 to 3       | none      |
+| High          | 1 to 4       | 2x2       |
+| Ultra         | 2 to 5       | 3x3       |
+| Ultra+        | 3 to 6       | 4x4       |
+
+It has a relevant impact on performance.
+
+Choosing one of the game's quality presets also sets Grass Detail,
+and changing it by hand switches the preset to "Custom".
+
+| Quality Preset | Grass Detail |
+|----------------|--------------|
+| Lowest         | Off          |
+| Low            | Low          |
+| Medium         | Low          |
+| High           | Medium       |
+| Ultra          | High         |
+
 [![GitHub CI Compile Status][3]][2]
 
 ## Download and Install
@@ -32,6 +66,12 @@ Otherwise please use one of the [official releases][5] here.
 Only clone or download the repo if you know what you do!
 
 ## Changelog
+
+### Unreleased
+
+- Add a "Grass Detail" video option to control how dense the grass is
+- Let the game's quality presets also set the new "Grass Detail" option
+- The grass option needs version 0.8.0 or later of OcbCrookedDeco, if installed
 
 ### Version 0.6.0
 
