@@ -75,7 +75,7 @@ Only clone or download the repo if you know what you do!
 
 ## Changelog
 
-### Unreleased
+### Version 0.7.0
 
 - Add a "Grass Detail" video option to control how dense the grass is
 - Let the game's quality presets also set the new "Grass Detail" option
