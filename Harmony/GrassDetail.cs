@@ -5,7 +5,6 @@ using UnityEngine;
 public static class GrassDetail
 {
     const string Preference = "OcbGrassDetail";
-    const string Option = "OptionOcbGrassDetail";
 
     public const int Off = 0;
     public const int Low = 1;
@@ -17,8 +16,11 @@ public static class GrassDetail
     // Cached, as chunk meshes are built on other threads
     public static volatile int Level = Low;
 
-    public static void Load() => Level = Mathf.Clamp(
-        PlayerPrefs.GetInt(Preference, Low), Off, UltraPlus);
+    public static void Load()
+    {
+        Level = Mathf.Clamp(PlayerPrefs.GetInt(Preference, Low), Off, UltraPlus);
+        GrassVariation.Load();
+    }
 
     // Range of random planes added to a plant
     public static int MinExtraPlanes =>
@@ -37,10 +39,8 @@ public static class GrassDetail
 
     static void Apply(int level)
     {
-        if (level == Level) return;
-        PlayerPrefs.SetInt(Preference, level);
         Level = level;
-        RebuildChunks();
+        PlayerPrefs.SetInt(Preference, level);
     }
 
     // Have the game build the meshes of all loaded chunks again
@@ -59,17 +59,32 @@ public static class GrassDetail
 
         static void Postfix(XUiC_OptionsVideo __instance)
         {
-            var entry = __instance.GetChildById(Option) as XUiC_OptionEntryCustom;
+            Bind(__instance, "OptionOcbGrassDetail", () => Level, Apply);
+            Bind(__instance, "OptionOcbGrassJitter",
+                () => GrassVariation.Jitter, GrassVariation.SetJitter);
+            Bind(__instance, "OptionOcbGrassPatches",
+                () => GrassVariation.Patches, GrassVariation.SetPatches);
+        }
+
+        static void Bind(XUiC_OptionsVideo window, string option,
+            System.Func<int> get, System.Action<int> set)
+        {
+            var entry = window.GetChildById(option) as XUiC_OptionEntryCustom;
             var combo = entry?.GetChildByType<XUiC_ComboBoxList<string>>();
             if (combo == null)
             {
-                Log.Warning("[OcbPrettyGrass] Video option '{0}' not found", Option);
+                Log.Warning("[OcbPrettyGrass] Video option '{0}' not found", option);
                 return;
             }
-            entry.GetSettingValue = () => combo.SelectedIndex = Level;
+            entry.GetSettingValue = () => combo.SelectedIndex = get();
             entry.DiscardChanges = entry.GetSettingValue;
-            entry.ApplyChanges = _ => Apply(combo.SelectedIndex);
-            entry.IsChangedDelegate = () => combo.SelectedIndex != Level;
+            entry.ApplyChanges = _ =>
+            {
+                if (combo.SelectedIndex == get()) return;
+                set(combo.SelectedIndex);
+                RebuildChunks();
+            };
+            entry.IsChangedDelegate = () => combo.SelectedIndex != get();
         }
     }
 }

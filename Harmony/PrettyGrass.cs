@@ -1,5 +1,6 @@
 ﻿using HarmonyLib;
 using OCB;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using UnityEngine;
@@ -112,13 +113,14 @@ public class OcbPrettyGrass : IModApi
 
         static bool Prepare() => HandlesGrass();
 
-        static void Prefix(Vector3 _drawPos,
+        static void Prefix(ref Vector3 _drawPos,
             ref BlockShapeBillboardPlant.RenderData _data)
         {
+            Vector3 worldPos = GrassVariation.ToWorld(_drawPos);
             ulong seed = Seed01;
-            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.x));
-            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.y));
-            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.z));
+            StaticRandom.HashSeed(ref seed, Mathf.Floor(worldPos.x));
+            StaticRandom.HashSeed(ref seed, Mathf.Floor(worldPos.y));
+            StaticRandom.HashSeed(ref seed, Mathf.Floor(worldPos.z));
             _data.count += StaticRandom.RangeSquare(
                 GrassDetail.MinExtraPlanes, GrassDetail.MaxExtraPlanes, seed);
             StaticRandom.HashSeed(ref seed, Seed02);
@@ -129,6 +131,10 @@ public class OcbPrettyGrass : IModApi
             _data.height *= StaticRandom.RangeSquare(0.9f, 1.3f, seed);
             StaticRandom.HashSeed(ref seed, Seed05);
             _data.sideShift *= StaticRandom.RangeSquare(0.8f, 1.2f, seed);
+            float patch = GrassVariation.PatchFactor(worldPos);
+            _data.height *= patch;
+            _data.scale *= (1f + patch) / 2f;
+            GrassVariation.ApplyJitter(ref _drawPos, seed);
         }
 
         // Fill the lower middle of the plant with a small grid
@@ -163,13 +169,14 @@ public class OcbPrettyGrass : IModApi
 
         static bool Prepare() => HandlesGrass();
 
-        static void Prefix(Vector3 _drawPos,
+        static void Prefix(ref Vector3 _drawPos,
             ref BlockShapeBillboardPlant.RenderData _data)
         {
+            Vector3 worldPos = GrassVariation.ToWorld(_drawPos);
             ulong seed = Seed01;
-            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.z));
-            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.y));
-            StaticRandom.HashSeed(ref seed, Mathf.Floor(_drawPos.x));
+            StaticRandom.HashSeed(ref seed, Mathf.Floor(worldPos.z));
+            StaticRandom.HashSeed(ref seed, Mathf.Floor(worldPos.y));
+            StaticRandom.HashSeed(ref seed, Mathf.Floor(worldPos.x));
             if (!GrassDetail.IsDrawingBaseGrid)
                 _data.count += StaticRandom.RangeSquare(
                     GrassDetail.MinExtraPlanes, GrassDetail.MaxExtraPlanes, seed);
@@ -182,16 +189,34 @@ public class OcbPrettyGrass : IModApi
             StaticRandom.HashSeed(ref seed, Seed05);
             // Input for `sideShift` varies from 0.18 to 0.3
             _data.sideShift *= StaticRandom.RangeSquare(.8f, 1.2f, seed);
+            if (GrassDetail.IsDrawingBaseGrid) return;
+            _data.height *= GrassVariation.PatchFactor(worldPos);
+            GrassVariation.ApplyJitter(ref _drawPos, seed);
         }
+    }
+
+    [HarmonyPatch]
+    public class BlockShape_renderFull
+    {
+        static bool Prepare() => HandlesGrass();
+
+        static IEnumerable<MethodBase> TargetMethods()
+        {
+            yield return AccessTools.Method(typeof(BlockShapeGrass), "renderFull");
+            yield return AccessTools.Method(typeof(BlockShapeBillboardPlant), "renderFull");
+        }
+
+        static void Prefix(Vector3i _worldPos) => GrassVariation.Origin = _worldPos;
     }
 
     [HarmonyPatch(typeof(BlockShapeGrassShort))]
     [HarmonyPatch("renderFull")]
     public class BlockShapeGrassShort_renderFull
     {
-        static bool Prefix(BlockValue _blockValue, Vector3 _drawPos,
+        static bool Prefix(Vector3i _worldPos, BlockValue _blockValue, Vector3 _drawPos,
             Vector3[] _vertices, LightingAround _lightingAround, VoxelMesh[] _meshes)
         {
+            GrassVariation.Origin = _worldPos;
             Vector3 drawPos = _drawPos;
             drawPos.x += ((int)_drawPos.z & 1) * 0.2f - 0.1f;
             drawPos.z += ((int)_drawPos.x & 1) * 0.2f - 0.1f;

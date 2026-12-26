@@ -3,6 +3,8 @@
 		<if cond="not mod_loaded('OcbCrookedDeco') or mod_version('OcbCrookedDeco') &gt;= version(0, 8)">
 			<insertafter xpath="/windows/window[@name='optionsVideo']//rect[@tab_key='xuiOptionsVideoQuality']//options_combo_intindex[@name='GrassDistance']">
 				<options_combo_custom name="OcbGrassDetail" name_localization_prefix="xuiOptionsVideo" prefname="" type="ComboBoxList`1[System.String]" values="Off,Low,Medium,High,Ultra,Ultra+" localization_prefix="xuiOptionsVideoPresets" value_wrap="false" apply_defaults="false"/>
+				<options_combo_custom name="OcbGrassJitter" name_localization_prefix="xuiOptionsVideo" prefname="" type="ComboBoxList`1[System.String]" values="Off,Low,Medium,High" localization_prefix="xuiOptionsVideoPresets" value_wrap="false" apply_defaults="false"/>
+				<options_combo_custom name="OcbGrassPatches" name_localization_prefix="xuiOptionsVideo" prefname="" type="ComboBoxList`1[System.String]" values="Off,Low,Medium,High" localization_prefix="xuiOptionsVideoPresets" value_wrap="false" apply_defaults="false"/>
 			</insertafter>
 		</if>
 	</conditional>

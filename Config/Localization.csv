@@ -1,3 +1,7 @@
 Key,english
 xuiOptionsVideoOcbGrassDetail,Grass Detail
 xuiOptionsVideoOcbGrassDetailTooltip,"Controls how dense grass is, High and above also fill the base of tall grass.\nPerformance Impact: Low to Very High"
+xuiOptionsVideoOcbGrassJitter,Grass Position Jitter
+xuiOptionsVideoOcbGrassJitterTooltip,"Shifts plants within their block, so they do not line up.\nPerformance Impact: None"
+xuiOptionsVideoOcbGrassPatches,Grass Patches
+xuiOptionsVideoOcbGrassPatchesTooltip,"Creates areas of taller and lower grass.\nPerformance Impact: None"
