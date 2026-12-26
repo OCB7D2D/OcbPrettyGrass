@@ -83,6 +83,7 @@ Only clone or download the repo if you know what you do!
 - Add video options to shift plants within blocks and to grow grass in patches
 - Fix the random grass variation repeating with every chunk of the world
 - Add a video option to vary the color of the grass in patches
+- Add automated translations for the new grass video options
 
 ### Version 0.6.0
 

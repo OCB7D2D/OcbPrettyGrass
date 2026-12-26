@@ -1,0 +1,5 @@
+This 7 Days to Die mod replaces the grass shader and adds settings to the video options menu that control how grass is drawn. All strings are labels and tooltips of those settings.
+
+"Grass Detail" is the amount of geometry per plant. "Grass Position Jitter" shifts each plant randomly within its block, it is not camera shake or stutter. "Grass Patches" creates areas of taller and lower grass, "Grass Color Patches" creates areas of different color; patches here are areas of a meadow, not software updates or sewn patches. "Performance Impact" refers to frame rate, with the values None, Very Low, Low to Very High.
+
+Labels occupy a narrow column, keep them short. Use the wording common for video game graphics settings. Preserve literal \n escapes exactly.
